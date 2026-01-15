@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Statement of Income FY 2025-26</title>
+    <style>
+        body {
+            font-family: "Courier New", Courier, monospace;
+            background-color: #f0f0f0;
+            padding: 20px;
+        }
+        .paper-form {
+            background-color: white;
+            max-width: 950px;
+            margin: 0 auto;
+            padding: 40px;
+            box-shadow: 0 0 15px rgba(0,0,0,0.2);
+            border: 1px solid #ccc;
+        }
+        h2 { font-size: 16px; font-weight: bold; text-decoration: underline; text-align: center; margin: 5px 0; text-transform: uppercase;}
+        h3 { font-size: 14px; font-weight: normal; text-align: center; margin: 5px 0; text-transform: uppercase;}
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+            font-size: 14px;
+        }
+        td {
+            padding: 6px 4px;
+            vertical-align: top;
+        }
+        .col-num { width: 30px; text-align: center; }
+        .amount-col {
+            text-align: right;
+            width: 180px;
+            vertical-align: bottom;
+        }
+        .input-field {
+            width: 100%;
+            padding: 4px;
+            font-family: "Courier New", Courier, monospace;
+            font-size: 15px;
+            text-align: right;
+            border: none;
+            border-bottom: 1px dashed #999;
+            background-color: #fffef8;
+            font-weight: bold;
+        }
+        .input-field:focus {
+            outline: none;
+            background-color: #e8f0fe;
+        }
+        .read-only {
+            background-color: #f5f5f5; 
+            color: #333;
+            border-bottom: none;
+        }
+        .highlight-row {
+            background-color: #eeeeee;
+            font-weight: bold;
+        }
+        .note {
+            font-size: 11px;
+            color: #666;
+            margin-top: 2px;
+            font-style: italic;
+        }
+        
+        /* Slab Breakdown Styles */
+        .slab-table {
+            width: 100%;
+            margin-left: 20px;
+            font-size: 13px;
+            color: #444;
+        }
+        .slab-table td {
+            padding: 2px 0;
+            border: none;
+        }
+        .slab-label {
+            text-align: left;
+            width: 60%;
+        }
+        .slab-val {
+            text-align: right;
+            padding-right: 20px;
+            font-family: monospace;
+            color: #000;
+        }
+        .total-row {
+            border-top: 1px dashed #999;
+            font-weight: bold;
+            padding-top: 5px !important;
+            margin-top: 5px;
+        }
+
+        /* SPECIAL RED FIELD STYLE */
+        .special-deduction-row {
+            background-color: #ffebee; /* Light red background */
+            border-top: 2px solid #ffcdd2;
+            border-bottom: 2px solid #ffcdd2;
+        }
+        .red-input {
+            color: red !important;
+            font-weight: 900 !important;
+            border-bottom: 2px solid red !important;
+            background-color: #fff !important;
+        }
+        .red-input::placeholder {
+            color: #ffcdd2;
+        }
+
+        input::-webkit-outer-spin-button,
+        input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+    </style>
+</head>
+<body>
+
+<div class="paper-form">
+    <h2>Statement of Income U/s 192(2B) of the Income Tax Act 1961</h2>
+    <h3>Financial Year 2025-26 Assessment Year 2026-27</h3>
+    
+    <div style="border: 1px solid #000; padding: 10px; margin: 15px 0;">
+        <strong>Name of the Employee:</strong> <input type="text" style="border:none; border-bottom:1px dotted #000; width: 300px;" placeholder="Enter Name"><br>
+        <strong>PAN No.</strong> <input type="text" style="border:none; border-bottom:1px dotted #000; width: 200px;"><br>
+        <strong>Date of Birth:</strong> <input type="date" style="border:none; border-bottom:1px dotted #000;">
+    </div>
+
+    <table>
+        <tr>
+            <td class="col-num">1</td>
+            <td class="col-desc"><strong>Income</strong> (Enter Gross Amounts)<br>
+                a. Pay + DA + ADA + CCA+ HRA<br>
+                b. Arrear Salary<br>
+                c. Encashment of Leave<br>
+                d. Other Perquisites
+            </td>
+            <td class="amount-col">
+                <input type="number" id="income_a" class="input-field" placeholder="0" oninput="calculateTax()">
+                <input type="number" id="income_b" class="input-field" placeholder="0" oninput="calculateTax()">
+                <input type="number" id="income_c" class="input-field" placeholder="0" oninput="calculateTax()">
+                <input type="number" id="income_d" class="input-field" placeholder="0" oninput="calculateTax()">
+            </td>
+        </tr>
+        <tr class="highlight-row">
+            <td>2</td>
+            <td><strong>Gross Taxable Salary (1a+1b+1c+1d) [1]</strong></td>
+            <td class="amount-col"><input type="text" id="gross_salary" class="input-field read-only" readonly></td>
+        </tr>
+        <tr>
+            <td>3</td>
+            <td>Deduction U/s 16 (ia) Standard Deduction (Max Rs. 75,000)</td>
+            <td class="amount-col"><input type="number" id="std_deduction" class="input-field read-only" value="75000" readonly></td>
+        </tr>
+        <tr class="highlight-row">
+            <td>4</td>
+            <td><strong>Taxable Salary (2-3) [4]</strong></td>
+            <td class="amount-col"><input type="text" id="taxable_salary" class="input-field read-only" readonly></td>
+        </tr>
+        <tr>
+            <td>5</td>
+            <td><strong>Taxable Income from House Property</strong><br>a. House Rent Received</td>
+            <td class="amount-col"><input type="number" id="income_house" class="input-field" placeholder="0" oninput="calculateTax()"></td>
+        </tr>
+        <tr>
+            <td>6</td>
+            <td><strong>Capital Gains</strong><br>a. Short Term Capital Gain<br>b. Long Term Capital Gain</td>
+            <td class="amount-col">
+                <input type="number" id="capital_short" class="input-field" placeholder="0" oninput="calculateTax()">
+                <input type="number" id="capital_long" class="input-field" placeholder="0" oninput="calculateTax()">
+            </td>
+        </tr>
+        <tr>
+            <td>7</td>
+            <td><strong>Income from Other Sources</strong><br>Interest in Saving/Fixed Deposits etc.</td>
+            <td class="amount-col"><input type="number" id="income_other" class="input-field" placeholder="0" oninput="calculateTax()"></td>
+        </tr>
+        <tr class="highlight-row">
+            <td>8</td>
+            <td><strong>Gross Total Income [4+5+6+7] [6]</strong></td>
+            <td class="amount-col"><input type="text" id="gross_total_income" class="input-field read-only" readonly></td>
+        </tr>
+        <tr>
+            <td>9</td>
+            <td>Deduction Under Section 80CCD(2) Contribution of employer</td>
+            <td class="amount-col"><input type="number" id="deduction_80ccd" class="input-field" placeholder="0" oninput="calculateTax()"></td>
+        </tr>
+        <tr class="highlight-row">
+            <td>10</td>
+            <td><strong>Total Deductions</strong></td>
+            <td class="amount-col"><input type="text" id="total_deductions" class="input-field read-only" readonly></td>
+        </tr>
+        <tr>
+            <td>11</td>
+            <td><strong>Net Taxable Income (8-10)</strong></td>
+            <td class="amount-col"><input type="text" id="net_taxable_income" class="input-field read-only" readonly></td>
+        </tr>
+        <tr>
+            <td>12</td>
+            <td><strong>Net Taxable Income rounded off upto Rs 10/-</strong></td>
+            <td class="amount-col"><input type="text" id="rounded_income" class="input-field read-only" readonly></td>
+        </tr>
+        
+        <tr style="border-top: 2px solid #ddd;">
+            <td class="col-num">15</td>
+            <td colspan="2">
+                <strong>Income Tax on Taxable Income (New Regime FY 25-26)</strong>
+                
+                <table class="slab-table">
+                    <tr>
+                        <td class="slab-label">Upto Rs 4,00,000/-</td>
+                        <td class="slab-val">: = <span id="val_slab1">0</span></td>
+                    </tr>
+                    <tr>
+                        <td class="slab-label">4,00,001 to 8,00,000 : 5%</td>
+                        <td class="slab-val">= <span id="val_slab2">---</span></td>
+                    </tr>
+                    <tr>
+                        <td class="slab-label">8,00,001 to 12,00,000 : 10%</td>
+                        <td class="slab-val">= <span id="val_slab3">---</span></td>
+                    </tr>
+                    <tr>
+                        <td class="slab-label">12,00,001 to 16,00,000 : 15%</td>
+                        <td class="slab-val">= <span id="val_slab4">---</span></td>
+                    </tr>
+                    <tr>
+                        <td class="slab-label">16,00,001 to 20,00,000 : 20%</td>
+                        <td class="slab-val">= <span id="val_slab5">---</span></td>
+                    </tr>
+                    <tr>
+                        <td class="slab-label">20,00,001 to 24,00,000 : 25%</td>
+                        <td class="slab-val">= <span id="val_slab6">---</span></td>
+                    </tr>
+                    <tr>
+                        <td class="slab-label">Above Rs 24,00,000 : 30%</td>
+                        <td class="slab-val">= <span id="val_slab7">---</span></td>
+                    </tr>
+                    <tr class="total-row">
+                        <td class="slab-label" style="text-align: right; padding-right: 10px;"><strong>Tax Calculated:</strong></td>
+                        <td class="slab-val" style="background-color: #f0f0f0; font-weight: bold;"><span id="tax_calculated">0.00</span></td>
+                    </tr>
+                </table>
+            </td>
+        </tr>
+
+        <tr>
+            <td>16</td>
+            <td>Exemption U/s 87A (Rebate of Rs.60,000 or Tax Payable whichever is less)<br>
+                <span class="note">(Only if Net Taxable Income does not exceed Rs 12,00,000/-)</span>
+            </td>
+            <td class="amount-col"><input type="text" id="rebate_87a" class="input-field read-only" readonly></td>
+        </tr>
+
+        <tr style="background-color: #fcfce8;">
+            <td></td>
+            <td><strong>Marginal Relief Benefit</strong><br>
+                <span class="note">(Automatic if Income > 12L to prevent tax > excess income)</span>
+            </td>
+            <td class="amount-col"><input type="text" id="marginal_relief" class="input-field read-only" style="color: green;" readonly></td>
+        </tr>
+
+        <tr>
+            <td>17</td>
+            <td><strong>Tax Payable after rebate & relief</strong></td>
+            <td class="amount-col"><input type="text" id="tax_after_rebate" class="input-field read-only" readonly></td>
+        </tr>
+        <tr>
+            <td>18</td>
+            <td>Health & Education Cess (4% of Tax Payable)</td>
+            <td class="amount-col"><input type="text" id="cess" class="input-field read-only" readonly></td>
+        </tr>
+        <tr>
+            <td>19</td>
+            <td><strong>Total Income Tax Payable (17+18)</strong></td>
+            <td class="amount-col"><input type="text" id="total_tax_payable" class="input-field read-only" style="font-weight: bold; font-size: 1.1em;" readonly></td>
+        </tr>
+
+        <tr class="special-deduction-row">
+            <td></td>
+            <td style="color: red; font-weight: bold; vertical-align: middle;">
+                LESS: Tax Already Paid / TDS (Enter Amount)
+            </td>
+            <td class="amount-col">
+                <input type="number" id="tax_already_paid" class="input-field red-input" placeholder="0" oninput="calculateTax()">
+            </td>
+        </tr>
+
+        <tr>
+            <td>20</td>
+            <td>Relief U/s 89 (Arrears etc.)</td>
+            <td class="amount-col"><input type="number" id="relief_89" class="input-field" placeholder="0" oninput="calculateTax()"></td>
+        </tr>
+        <tr>
+            <td>21</td>
+            <td><strong>Net Income Tax Payable / Refundable</strong><br>
+            <span class="note">(Total Tax - Tax Paid - Relief 89)</span>
+            </td>
+            <td class="amount-col"><input type="text" id="net_tax_payable" class="input-field read-only" style="border-bottom: 2px solid black; font-weight: bold; font-size: 1.2em;" readonly></td>
+        </tr>
+    </table>
+
+    <div style="margin-top: 40px; text-align: right;">
+        <p>(Signature of Assessee)</p>
+    </div>
+</div>
+
+<script>
+    function formatCurrency(num) {
+        let formatted = num.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        return "Rs. " + formatted;
+    }
+    
+    function formatSlabVal(num) {
+        if (num <= 0) return "---";
+        return num.toLocaleString('en-IN');
+    }
+
+    function calculateTax() {
+        // --- 1. Get Inputs (GROSS) ---
+        let incomeA = parseFloat(document.getElementById('income_a').value) || 0;
+        let incomeB = parseFloat(document.getElementById('income_b').value) || 0;
+        let incomeC = parseFloat(document.getElementById('income_c').value) || 0;
+        let incomeD = parseFloat(document.getElementById('income_d').value) || 0;
+        
+        let grossSalary = incomeA + incomeB + incomeC + incomeD;
+        document.getElementById('gross_salary').value = formatCurrency(grossSalary);
+
+        // --- 2. Standard Deduction ---
+        let stdDed = 75000;
+        if(grossSalary < 75000 && grossSalary > 0) stdDed = grossSalary;
+        if(grossSalary === 0) stdDed = 0;
+        document.getElementById('std_deduction').value = stdDed;
+
+        // --- 3. Taxable Salary ---
+        let taxableSalary = grossSalary - stdDed;
+        if (taxableSalary < 0) taxableSalary = 0;
+        document.getElementById('taxable_salary').value = formatCurrency(taxableSalary);
+
+        // --- 4. Other Incomes ---
+        let hProp = parseFloat(document.getElementById('income_house').value) || 0;
+        let capShort = parseFloat(document.getElementById('capital_short').value) || 0;
+        let capLong = parseFloat(document.getElementById('capital_long').value) || 0;
+        let otherSrc = parseFloat(document.getElementById('income_other').value) || 0;
+
+        // --- 5. Gross Total Income ---
+        let gti = taxableSalary + hProp + capShort + capLong + otherSrc;
+        document.getElementById('gross_total_income').value = formatCurrency(gti);
+
+        // --- 6. Deductions (80CCD) ---
+        let ded80ccd = parseFloat(document.getElementById('deduction_80ccd').value) || 0;
+        document.getElementById('total_deductions').value = formatCurrency(ded80ccd);
+
+        // --- 7. Net Taxable Income ---
+        let nti = gti - ded80ccd;
+        if(nti < 0) nti = 0;
+        document.getElementById('net_taxable_income').value = formatCurrency(nti);
+
+        // --- 8. Rounding ---
+        let roundedNti = Math.round(nti / 10) * 10;
+        document.getElementById('rounded_income').value = formatCurrency(roundedNti);
+
+        // --- 9. TAX CALCULATION (Detailed Slab Breakdown) ---
+        let income = roundedNti;
+        let tax = 0;
+        
+        let t1 = 0, t2 = 0, t3 = 0, t4 = 0, t5 = 0, t6 = 0, t7 = 0;
+
+        if (income > 400000) { t2 = (Math.min(income, 800000) - 400000) * 0.05; }
+        if (income > 800000) { t3 = (Math.min(income, 1200000) - 800000) * 0.10; }
+        if (income > 1200000) { t4 = (Math.min(income, 1600000) - 1200000) * 0.15; }
+        if (income > 1600000) { t5 = (Math.min(income, 2000000) - 1600000) * 0.20; }
+        if (income > 2000000) { t6 = (Math.min(income, 2400000) - 2000000) * 0.25; }
+        if (income > 2400000) { t7 = (income - 2400000) * 0.30; }
+
+        tax = t2 + t3 + t4 + t5 + t6 + t7;
+
+        // Update Slab UI
+        document.getElementById('val_slab1').innerText = "0";
+        document.getElementById('val_slab2').innerText = formatSlabVal(t2);
+        document.getElementById('val_slab3').innerText = formatSlabVal(t3);
+        document.getElementById('val_slab4').innerText = formatSlabVal(t4);
+        document.getElementById('val_slab5').innerText = formatSlabVal(t5);
+        document.getElementById('val_slab6').innerText = formatSlabVal(t6);
+        document.getElementById('val_slab7').innerText = formatSlabVal(t7);
+
+        document.getElementById('tax_calculated').innerText = formatCurrency(tax);
+
+        // --- 10. Rebate 87A (Income <= 12L) ---
+        let rebate = 0;
+        if (roundedNti <= 1200000) {
+            rebate = tax; 
+        }
+        document.getElementById('rebate_87a').value = formatCurrency(rebate);
+
+        // --- 11. Marginal Relief ---
+        let marginalRelief = 0;
+        if (roundedNti > 1200000) {
+            let taxWithoutRelief = tax;
+            let excessIncome = roundedNti - 1200000;
+            if (taxWithoutRelief > excessIncome) {
+                marginalRelief = taxWithoutRelief - excessIncome;
+            }
+        }
+        document.getElementById('marginal_relief').value = formatCurrency(marginalRelief);
+
+        // --- 12. Final Tax & Cess ---
+        let taxAfterRelief = tax - rebate - marginalRelief;
+        if(taxAfterRelief < 0) taxAfterRelief = 0;
+        document.getElementById('tax_after_rebate').value = formatCurrency(taxAfterRelief);
+
+        let cess = taxAfterRelief * 0.04;
+        document.getElementById('cess').value = formatCurrency(cess);
+
+        let totalTax = taxAfterRelief + cess;
+        document.getElementById('total_tax_payable').value = formatCurrency(totalTax);
+
+        // --- 13. READ & CALCULATE FINAL NET TAX ---
+        let relief89 = parseFloat(document.getElementById('relief_89').value) || 0;
+        let taxPaid = parseFloat(document.getElementById('tax_already_paid').value) || 0; // Read new input
+        
+        // NET PAYABLE = Total Tax - Relief 89 - Tax Paid
+        let netTax = totalTax - relief89 - taxPaid;
+        
+        let netField = document.getElementById('net_tax_payable');
+        
+        if(netTax < 0) {
+            netField.style.color = "blue"; // Refund
+            netField.value = "Refund " + formatCurrency(Math.abs(netTax));
+        } else {
+            netField.style.color = "black";
+            netField.value = formatCurrency(netTax);
+        }
+    }
+</script>
+
+</body>
+</html>
